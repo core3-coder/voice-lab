@@ -1,0 +1,9 @@
+.venv/
+lab/
+tmp/
+ab/
+prompt-logs/
+Voice/
+__pycache__/
+voices.json.bak
+*.log

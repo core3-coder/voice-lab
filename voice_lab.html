@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Voice Lab</title>
+<style>
+  :root {
+    --bg: #0b0d10; --panel: #14181d; --panel2: #1a2027; --line: #2a323c;
+    --txt: #d8dee6; --dim: #7d8896; --gold: #f0c26a; --green: #7ad48a; --red: #e07a6a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--txt);
+         font: 14px/1.5 "SF Mono", Menlo, Consolas, monospace; }
+  header { display: flex; align-items: baseline; gap: 16px; padding: 14px 20px;
+           border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 15px; letter-spacing: 3px; color: var(--gold); margin: 0; }
+  header .path { color: var(--dim); font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
+  header .tabs { margin-left: auto; display: flex; gap: 8px; }
+  .tab { padding: 4px 12px; border: 1px solid var(--line); border-radius: 4px;
+         cursor: pointer; color: var(--dim); }
+  .tab.on { color: var(--gold); border-color: var(--gold); }
+  main { display: grid; grid-template-columns: 240px 1fr; min-height: calc(100vh - 52px); }
+  #roster { border-right: 1px solid var(--line); overflow-y: auto; }
+  .char { padding: 10px 16px; cursor: pointer; border-bottom: 1px solid #161b21; }
+  .char:hover { background: var(--panel); }
+  .char.sel { background: var(--panel2); border-left: 3px solid var(--gold); padding-left: 13px; }
+  .char .k { color: var(--txt); }
+  .char .meta { color: var(--dim); font-size: 11px; }
+  #editor { padding: 20px 24px; overflow-y: auto; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+          padding: 16px 18px; margin-bottom: 16px; }
+  .card h2 { margin: 0 0 12px; font-size: 12px; letter-spacing: 2px; color: var(--gold); }
+  label { display: block; color: var(--dim); font-size: 11px; margin: 10px 0 4px;
+          letter-spacing: 1px; text-transform: uppercase; }
+  select, textarea, input { width: 100%; background: #0e1216; color: var(--txt);
+          border: 1px solid var(--line); border-radius: 4px; padding: 7px 9px;
+          font: inherit; }
+  textarea { resize: vertical; min-height: 64px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .btns { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  button { background: var(--panel2); color: var(--txt); border: 1px solid var(--line);
+           border-radius: 5px; padding: 8px 14px; font: inherit; cursor: pointer; }
+  button:hover { border-color: var(--gold); color: var(--gold); }
+  button.primary { border-color: var(--gold); color: var(--gold); }
+  button:disabled { opacity: .4; cursor: wait; }
+  .take { display: flex; align-items: center; gap: 12px; padding: 8px 0;
+          border-bottom: 1px dashed #222a33; }
+  .take audio { height: 30px; }
+  .take .info { flex: 1; font-size: 11px; color: var(--dim); }
+  .take .info b { color: var(--txt); }
+  .shipline { display: flex; align-items: center; gap: 12px; padding: 6px 0; }
+  .shipline audio { height: 28px; }
+  .shipline .t { flex: 1; font-size: 12px; color: var(--dim); }
+  .shipline .t b { color: var(--txt); font-weight: normal; }
+  #log { background: #0a0d10; border: 1px solid var(--line); border-radius: 4px;
+         padding: 10px; font-size: 11px; color: var(--green); max-height: 220px;
+         overflow-y: auto; white-space: pre-wrap; display: none; }
+  #rawtab { display: none; padding: 20px 24px; }
+  #rawjson { width: 100%; height: 70vh; }
+  .toastmsg { position: fixed; bottom: 18px; right: 18px; background: var(--panel2);
+          border: 1px solid var(--gold); color: var(--gold); padding: 10px 16px;
+          border-radius: 6px; display: none; }
+  .err { border-color: var(--red) !important; color: var(--red) !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>VOICE LAB</h1>
+  <div class="path" id="vpath"></div>
+  <div class="tabs">
+    <div class="tab on" id="tabCasting" onclick="showTab('casting')">Casting</div>
+    <div class="tab" id="tabRaw" onclick="showTab('raw')">Raw JSON</div>
+  </div>
+</header>
+<main id="castingtab">
+  <div id="roster"></div>
+  <div id="editor"><div class="card"><h2>PICK A CHARACTER</h2>
+    <div style="color:var(--dim)">Select someone from the roster to start auditioning.</div></div>
+  </div>
+</main>
+<div id="rawtab">
+  <div class="card">
+    <h2>voices.json</h2>
+    <textarea id="rawjson" spellcheck="false"></textarea>
+    <div class="btns">
+      <button class="primary" onclick="saveRaw()">Validate &amp; Save to disk</button>
+      <button onclick="loadRaw()">Reload from disk</button>
+    </div>
+  </div>
+</div>
+<div class="toastmsg" id="toast"></div>
+
+<script>
+const VOICE_LIST = [
+ ["Zephyr","bright"],["Puck","upbeat"],["Charon","informative"],["Kore","firm"],
+ ["Fenrir","excitable"],["Leda","youthful"],["Orus","firm"],["Aoede","breezy"],
+ ["Callirrhoe","easy-going"],["Autonoe","bright"],["Enceladus","breathy"],["Iapetus","clear"],
+ ["Umbriel","easy-going"],["Algieba","smooth"],["Despina","smooth"],["Erinome","clear"],
+ ["Algenib","gravelly"],["Rasalgethi","informative"],["Laomedeia","upbeat"],["Achernar","soft"],
+ ["Alnilam","firm"],["Schedar","even"],["Gacrux","mature"],["Pulcherrima","forward"],
+ ["Achird","friendly"],["Zubenelgenubi","casual"],["Vindemiatrix","gentle"],["Sadachbia","lively"],
+ ["Sadaltager","knowledgeable"],["Sulafat","warm"]];
+
+let STATE = null;
+let SEL = null;
+let TAKES = {};
+let POLL = null;
+
+function toast(msg, err) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.toggle('err', !!err);
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 2600);
+}
+
+async function api(path, body) {
+  const opt = body ? {method:'POST', headers:{'Content-Type':'application/json'},
+                      body: JSON.stringify(body)} : {};
+  const r = await fetch(path, opt);
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+
+async function boot() {
+  STATE = await api('/api/state');
+  document.getElementById('vpath').textContent = STATE.voices_path;
+  renderRoster();
+  loadRaw();
+}
+
+function speakers() {
+  const keys = new Set(Object.keys(STATE.voices.characters || {}));
+  STATE.lines.forEach(l => keys.add(l.speaker_key));
+  return [...keys].sort();
+}
+
+function charLines(key) { return STATE.lines.filter(l => l.speaker_key === key); }
+
+function renderRoster() {
+  const r = document.getElementById('roster');
+  r.innerHTML = '';
+  speakers().forEach(k => {
+    const c = STATE.voices.characters[k] || {};
+    const n = charLines(k).length;
+    const div = document.createElement('div');
+    div.className = 'char' + (k === SEL ? ' sel' : '');
+    div.innerHTML = `<div class="k">${k}</div>
+      <div class="meta">${c.voice || '—'} · ${c.accent || 'neutral'} · ${n} line${n===1?'':'s'}</div>`;
+    div.onclick = () => { SEL = k; renderRoster(); renderEditor(); };
+    r.appendChild(div);
+  });
+}
+
+function accentKeys() { return Object.keys(STATE.voices.accents || {neutral:''}); }
+
+function renderEditor() {
+  const c = STATE.voices.characters[SEL] ||
+            Object.assign({}, STATE.voices.default || {}, {});
+  const lines = charLines(SEL);
+  const ed = document.getElementById('editor');
+  ed.innerHTML = `
+  <div class="card">
+    <h2>CASTING — ${SEL.toUpperCase()}</h2>
+    <div class="row">
+      <div><label>Voice</label><select id="fVoice">${
+        VOICE_LIST.map(v => `<option value="${v[0]}" ${v[0]===c.voice?'selected':''}>${v[0]} — ${v[1]}</option>`).join('')
+      }</select></div>
+      <div><label>Accent</label><select id="fAccent">${
+        accentKeys().map(a => `<option value="${a}" ${a===(c.accent||'neutral')?'selected':''}>${a}</option>`).join('')
+      }</select></div>
+    </div>
+    <label>Direction</label>
+    <textarea id="fDir">${c.direction || ''}</textarea>
+    <label>Audition line</label>
+    <select id="fLine">${
+      lines.map(l => `<option value="${l.line_id}">${l.line_id} — ${l.text.slice(0,60)}</option>`).join('')
+      || '<option value="">(no lines in dialogue assets yet)</option>'
+    }</select>
+    <div class="btns">
+      <button class="primary" id="bTake" onclick="cutTake()">Cut a take</button>
+      <button id="bSave" onclick="saveCasting()">Save casting to voices.json</button>
+      <button id="bRegen" onclick="regen()">Regen ${SEL}'s dialog</button>
+    </div>
+    <div style="color:var(--dim);font-size:11px;margin-top:8px">
+      Takes preview the character voice (per-line overrides are bypassed) into lab/ — nothing ships until Regen.
+    </div>
+  </div>
+  <div class="card"><h2>TAKES</h2><div id="takes"></div></div>
+  <div class="card"><h2>SHIPPED DIALOG</h2><div id="shipped"></div>
+    <div id="log"></div>
+  </div>`;
+  renderTakes();
+  renderShipped();
+}
+
+function renderTakes() {
+  const box = document.getElementById('takes');
+  const takes = TAKES[SEL] || [];
+  box.innerHTML = takes.length ? '' : '<div style="color:var(--dim)">No takes yet — cut one.</div>';
+  takes.slice().reverse().forEach(t => {
+    const d = document.createElement('div');
+    d.className = 'take';
+    d.innerHTML = `<audio controls src="${t.url}"></audio>
+      <div class="info"><b>${t.voice}</b> · ${t.accentKey} · ${t.line_id}<br>${t.direction.slice(0,110)}</div>
+      <button onclick='loadTake(${JSON.stringify(JSON.stringify(t))})'>Load settings</button>`;
+    box.appendChild(d);
+  });
+}
+
+function loadTake(s) {
+  const t = JSON.parse(s);
+  document.getElementById('fVoice').value = t.voice;
+  document.getElementById('fAccent').value = t.accentKey;
+  document.getElementById('fDir').value = t.directionRaw;
+  toast('Settings loaded from take');
+}
+
+function renderShipped(bust) {
+  const box = document.getElementById('shipped');
+  const lines = charLines(SEL);
+  const q = bust ? ('?v=' + Date.now()) : '';
+  box.innerHTML = lines.length ? '' : '<div style="color:var(--dim)">No dialogue lines for this character yet.</div>';
+  lines.forEach(l => {
+    const d = document.createElement('div');
+    d.className = 'shipline';
+    d.innerHTML = (l.has_wav || bust
+      ? `<audio controls preload="none" src="/audio/voice/${l.line_id}.wav${q}"></audio>`
+      : `<span style="color:var(--red);font-size:11px">missing</span>`)
+      + `<div class="t"><b>${l.line_id}</b><br>${l.text.slice(0,90)}</div>`;
+    box.appendChild(d);
+  });
+}
+
+async function cutTake() {
+  const b = document.getElementById('bTake');
+  const lineId = document.getElementById('fLine').value;
+  if (!lineId) return toast('No line to audition', true);
+  const directionRaw = document.getElementById('fDir').value;
+  const accentKey = document.getElementById('fAccent').value;
+  const voice = document.getElementById('fVoice').value;
+  b.disabled = true; b.textContent = 'Recording…';
+  try {
+    const t = await api('/api/take', {line_id: lineId, voice: voice,
+      direction: directionRaw, accent: accentKey, lang: 'en'});
+    t.line_id = lineId; t.accentKey = accentKey; t.directionRaw = directionRaw;
+    (TAKES[SEL] = TAKES[SEL] || []).push(t);
+    renderTakes();
+    const a = document.querySelector('#takes .take audio');
+    if (a) a.play();
+  } catch (e) { toast(e.message, true); }
+  b.disabled = false; b.textContent = 'Cut a take';
+}
+
+async function saveCasting() {
+  const man = STATE.voices;
+  man.characters = man.characters || {};
+  man.characters[SEL] = Object.assign({}, man.characters[SEL] || {}, {
+    voice: document.getElementById('fVoice').value,
+    direction: document.getElementById('fDir').value,
+    accent: document.getElementById('fAccent').value,
+  });
+  try {
+    await api('/api/save', man);
+    toast('voices.json saved (backup in voices.json.bak)');
+    renderRoster(); loadRaw();
+  } catch (e) { toast(e.message, true); }
+}
+
+async function regen() {
+  try {
+    await saveCasting();
+    await api('/api/regen', {speaker_key: SEL, lang: 'en'});
+  } catch (e) { return toast(e.message, true); }
+  const log = document.getElementById('log');
+  log.style.display = 'block'; log.textContent = 'starting…';
+  document.getElementById('bRegen').disabled = true;
+  clearInterval(POLL);
+  POLL = setInterval(async () => {
+    const s = await api('/api/regen/status');
+    log.textContent = s.lines.join('\n');
+    log.scrollTop = log.scrollHeight;
+    if (!s.running) {
+      clearInterval(POLL);
+      document.getElementById('bRegen').disabled = false;
+      toast(s.code === 0 ? 'Regen complete — shipped takes refreshed' : 'Regen exited with code ' + s.code, s.code !== 0);
+      STATE = await api('/api/state');
+      renderShipped(true);
+    }
+  }, 900);
+}
+
+function showTab(t) {
+  document.getElementById('castingtab').style.display = t === 'casting' ? 'grid' : 'none';
+  document.getElementById('rawtab').style.display = t === 'raw' ? 'block' : 'none';
+  document.getElementById('tabCasting').classList.toggle('on', t === 'casting');
+  document.getElementById('tabRaw').classList.toggle('on', t === 'raw');
+}
+
+function loadRaw() {
+  document.getElementById('rawjson').value = JSON.stringify(STATE.voices, null, 2);
+}
+
+async function saveRaw() {
+  let obj;
+  try { obj = JSON.parse(document.getElementById('rawjson').value); }
+  catch (e) { return toast('Invalid JSON: ' + e.message, true); }
+  try {
+    await api('/api/save', obj);
+    STATE.voices = obj;
+    toast('voices.json saved');
+    renderRoster();
+    if (SEL) renderEditor();
+  } catch (e) { toast(e.message, true); }
+}
+
+boot();
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "_readme": "Per-language spoken text keyed by line id (run gen_voices.py --dry-run to list ids). Copy to translations.json. The on-screen text stays in your dialogue assets; this only changes what is spoken with --lang <code>. Missing ids fail loudly rather than silently falling back.",
+  "ja": {
+    "Scene01_Intro_00_hero": "ここに日本語のセリフを入れてください。",
+    "Scene01_Intro_01_mentor": "ここに日本語のセリフを入れてください。"
+  }
+}
