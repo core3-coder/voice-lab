@@ -16,6 +16,10 @@ voices.example.json  casting manifest template
 translations.example.json  optional per-language spoken text
 ```
 
+New here? **[CASTING_GUIDE.md](CASTING_GUIDE.md)** has a paste-ready LLM prompt
+that drafts your entire `voices.json`, plus the craft of writing directions and
+accents that actually hold.
+
 ## How it works
 
 1. **Your dialogue lives in Unity assets.** The parser reads `.asset` files (Unity's
