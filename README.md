@@ -14,6 +14,7 @@ voice_lab.py         local casting-booth server (stdlib only)
 voice_lab.html       the booth UI
 voices.example.json  casting manifest template
 translations.example.json  optional per-language spoken text
+tests/               stdlib unittest suite for the core logic
 ```
 
 New here? **[CASTING_GUIDE.md](CASTING_GUIDE.md)** has a paste-ready LLM prompt
@@ -121,6 +122,16 @@ if (clip != null) audioSource.PlayOneShot(clip);   // missing clip = silent, tex
 ```
 
 Stop the source when advancing lines, and you have full VO with zero per-line wiring.
+
+## Testing
+
+The deterministic core — asset parsing, casting resolution, and prompt building — is
+covered by a stdlib-only `unittest` suite. No extra dependencies, no network, no
+ffmpeg: the tests run against the bundled `samples/` cast in a few milliseconds.
+
+```bash
+python -m unittest discover -s tests -v
+```
 
 ## Tips from the trenches
 
