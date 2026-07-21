@@ -253,6 +253,12 @@ def main():
     srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     print("Voice Lab -> http://localhost:%d" % PORT)
     print("manifest: %s" % VOICES)
+    assets = Path(os.environ.get("VOICELAB_ASSETS_DIR", str(gv.DEF_ASSETS)))
+    try:
+        n = len(gv.load_lines(assets, None))
+        print("dialogue: %s (%d lines)" % (assets, n))
+    except SystemExit as e:
+        print("WARNING: %s" % e)
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

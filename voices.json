@@ -1,0 +1,45 @@
+{
+  "_readme": "Casting manifest. Copy to voices.json and make it yours. 'voice' = a Gemini prebuilt voice (the stable identity anchor); 'direction' = performance direction, sent per line as 'Say this line as {direction}: {text}'. 'accents' = named accent phrases for English VO; 'accents_ja' = the same keys realized as actual dialects when running with --lang ja (spoken text from translations.json). One accent key per character, two realizations. Audition with --audition <LINE_ID> or override globally with --accent <name>. line_overrides replace a character's direction wholesale for one line id (accent still applies). Regenerate a character's full set in one run -- prompt-styled takes drift between batches. The samples/ folder ships a tiny original cast already wired to this manifest -- run with VOICELAB_ASSETS_DIR=samples to try everything instantly.",
+  "model": "gemini-3.1-flash-tts-preview",
+  "fallback_models": [
+    "gemini-2.5-pro-preview-tts",
+    "gemini-2.5-flash-preview-tts"
+  ],
+  "accents": {
+    "neutral": "",
+    "jp-light": "the English of a native Japanese speaker: a light, natural, consistent Japanese accent with gentle vowel coloring and even syllable rhythm",
+    "kansai": "the English of an Osaka native: a consistent Japanese Kansai accent, broad and punchy, with showman energy",
+    "jidaigeki": "the English of a native Japanese speaker: a consistent, formal Japanese accent with the measured cadence of a classic samurai film"
+  },
+  "accents_ja": {
+    "neutral": "",
+    "jp-light": "in clear standard Japanese",
+    "kansai": "in lively Kansai-ben, Osaka dialect words and intonation",
+    "jidaigeki": "in formal, archaic period-drama Japanese, the measured cadence of a classic samurai film"
+  },
+  "default": {
+    "voice": "Iapetus",
+    "direction": "a clear, neutral storyteller",
+    "accent": "neutral"
+  },
+  "characters": {
+    "brama": {
+      "voice": "Algenib",
+      "direction": "a booming retired airship captain in his sixties; warm gravel, sentimental about the sky, every order arriving with half a story attached",
+      "accent": "neutral"
+    },
+    "wick": {
+      "voice": "Sadachbia",
+      "direction": "a fast-talking fourteen-year-old apprentice lamplighter; words tumbling over each other, nervous and brave in the same breath",
+      "accent": "neutral"
+    },
+    "marlow": {
+      "voice": "Schedar",
+      "direction": "a dry customs inspector who has seen everything twice; flat, precise, unimpressed, kindness buried under paperwork",
+      "accent": "neutral"
+    }
+  },
+  "line_overrides": {
+    "Dock_Storm_02_brama": "quiet and iron-sure, the boom suddenly gone; an old captain giving a real order"
+  }
+}

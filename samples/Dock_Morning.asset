@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00000000000000000000000000000000, type: 3}
+  m_Name: Dock_Morning
+  canonId: sample.dock.morning
+  lines:
+  - speakerId: char:brama
+    speakerName: Brama
+    text: Wick! The lamps went dark an hour past dawn and my broth has gone cold
+      waiting on you. Move those legs, boy!
+  - speakerId: char:wick
+    speakerName: Wick
+    text: Sorry-sorry-sorry! The north pier ladder iced over and I had to go the
+      long way and... is that pork broth?
+  - speakerId: char:marlow
+    speakerName: Marlow
+    text: Manifest says forty crates of ginger. I count thirty-nine, and one crate
+      of, quote, miscellaneous fog.
+  - speakerId: char:brama
+    speakerName: Brama
+    text: The fog is mine. Caught it off the cape in a jar, back when the sky
+      still had teeth.
+  - speakerId: char:wick
+    speakerName: Wick (thinking)
+    text: (He tells that story every morning... and every morning the jar looks
+      a little emptier.)

@@ -1,7 +1,7 @@
 {
-  "_readme": "Per-language spoken text keyed by line id (run gen_voices.py --dry-run to list ids). Copy to translations.json. The on-screen text stays in your dialogue assets; this only changes what is spoken with --lang <code>. Missing ids fail loudly rather than silently falling back.",
+  "_readme": "Per-language spoken text keyed by line id (run gen_voices.py --dry-run to list ids). Copy to translations.json. The on-screen text stays in your dialogue assets; this only changes what is spoken with --lang <code>. Missing ids fail loudly rather than silently falling back. The two entries below voice lines from samples/.",
   "ja": {
-    "Scene01_Intro_00_hero": "ここに日本語のセリフを入れてください。",
-    "Scene01_Intro_01_mentor": "ここに日本語のセリフを入れてください。"
+    "Dock_Morning_01_wick": "ごめんなさいごめんなさい！北桟橋のはしごが凍ってて、遠回りするしかなくて……って、それ、豚骨スープですか？",
+    "Dock_Storm_00_marlow": "気圧が下がっている。十分後に桟橋に残っている物は、すべて海のものだ。"
   }
 }

@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00000000000000000000000000000000, type: 3}
+  m_Name: Dock_Storm
+  canonId: sample.dock.storm
+  lines:
+  - speakerId: char:marlow
+    speakerName: Marlow
+    text: Barometer is dropping. Whatever is left on the pier in ten minutes
+      belongs to the sea.
+  - speakerId: char:wick
+    speakerName: Wick
+    text: I can get the last lamps lit before it hits. I am fast. I am... okay,
+      I am mostly fast.
+  - speakerId: char:brama
+    speakerName: Brama
+    text: Leave the lamps, boy.
+  - speakerId: char:wick
+    speakerName: Wick
+    text: But the ferry cannot see the...
+  - speakerId: char:brama
+    speakerName: Brama
+    text: I said leave them. The sky and I are old friends. She will let one boat
+      through for me.

@@ -6,8 +6,8 @@ per line via Gemini TTS on Vertex AI, post-processes with ffmpeg (silence trim
 + loudness normalization), and writes deterministic filenames so your game can
 load clips by naming convention at runtime.
 
-Filenames: <asset>_<NN>_<speakerKey>.wav   e.g. Scene01_Intro_00_hero.wav
-speakerKey = speakerId after the last ':' (char:hero -> hero), slugged.
+Filenames: <asset>_<NN>_<speakerKey>.wav   e.g. Dock_Morning_00_brama.wav
+speakerKey = speakerId after the last ':' (char:brama -> brama), slugged.
 '(thinking)' / '(aside)' in speakerName become delivery hints automatically.
 
 Casting + dialects live in voices.json (copy voices.example.json to start).
@@ -30,9 +30,9 @@ Paths (env or flags):
 Usage:
     python gen_voices.py --dry-run                    # verify extraction + casting, no API calls
     python gen_voices.py                              # generate all missing lines
-    python gen_voices.py --audition Scene01_Intro_00_hero   # one line, every accent variant, into ab/
-    python gen_voices.py --ab Scene01_Intro_00_hero   # one take, clean vs bitcrushed masters
-    python gen_voices.py --only hero --force          # re-take one character in one run
+    python gen_voices.py --audition Dock_Morning_00_brama   # one line, every accent variant, into ab/
+    python gen_voices.py --ab Dock_Storm_02_brama   # one take, clean vs bitcrushed masters
+    python gen_voices.py --only wick --force          # re-take one character in one run
     python gen_voices.py --lang ja --force            # re-master the set in another language
 """
 
@@ -49,7 +49,17 @@ from dataclasses import dataclass
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-DEF_ASSETS = Path(os.environ.get("VOICELAB_ASSETS_DIR", "Dialogue"))
+def _resolve_assets_dir() -> Path:
+    env = os.environ.get("VOICELAB_ASSETS_DIR")
+    if env:
+        return Path(env)
+    local = Path("Dialogue")
+    if local.is_dir():
+        return local
+    return Path(__file__).resolve().parent / "samples"
+
+
+DEF_ASSETS = _resolve_assets_dir()
 DEF_OUT = Path(os.environ.get("VOICELAB_OUT_DIR", "Voice"))
 DEF_TRANSLATIONS = HERE / "translations.json"
 LOG_DIR = HERE / "prompt-logs"
@@ -219,7 +229,10 @@ def build_prompt(direction: str, accent: str, text: str, lang: str = "en") -> st
 
 
 def make_client():
-    from google import genai
+    try:
+        from google import genai
+    except ImportError:
+        sys.exit("google-genai is not installed -- run: pip install google-genai (inside your venv)")
 
     project = os.environ.get("GOOGLE_CLOUD_PROJECT")
     if not project:
@@ -338,7 +351,10 @@ def main():
     ap.add_argument("--sleep", type=float, default=0.4, help="pause between API calls")
     args = ap.parse_args()
 
-    man = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
+    mpath = Path(args.manifest)
+    if not mpath.exists():
+        sys.exit(f"{mpath} not found -- copy voices.example.json to voices.json first.")
+    man = json.loads(mpath.read_text(encoding="utf-8"))
     if args.accent and args.accent not in accent_table(man, args.lang):
         avail = ", ".join(accent_table(man, args.lang)) or "(none)"
         sys.exit(f"unknown accent '{args.accent}' for lang '{args.lang}'. available: {avail}")

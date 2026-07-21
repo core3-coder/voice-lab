@@ -27,7 +27,7 @@ accents that actually hold.
 
    ```yaml
    lines:
-   - speakerId: char:hero          # namespaced ids are stripped to "hero"
+   - speakerId: char:brama          # namespaced ids are stripped to "brama"
      speakerName: Hero (thinking)  # (thinking)/(aside) become delivery hints
      text: Did I leave the stove on...
    ```
@@ -38,7 +38,7 @@ accents that actually hold.
    ```
 
 2. **Every line gets a deterministic id:** `<assetName>_<NN>_<speakerKey>` — e.g.
-   `Scene01_Intro_00_hero`. That id is the WAV filename, the translation key, the
+   `Dock_Morning_00_brama`. That id is the WAV filename, the translation key, the
    override key, and the runtime lookup key. One convention, zero wiring.
 
 3. **Casting lives in `voices.json`.** Per character: a prebuilt voice (the stable
@@ -63,6 +63,13 @@ gcloud auth application-default login
 export GOOGLE_CLOUD_PROJECT=your-gcp-project-id
 
 cp voices.example.json voices.json
+
+# Try it immediately -- the bundled sample cast in samples/ is used automatically
+# whenever no VOICELAB_ASSETS_DIR is set and no ./Dialogue folder exists:
+python gen_voices.py --dry-run     # 10 lines, 3 characters, zero setup
+# (the sample story is readable at samples/SCRIPT.md)
+
+# Then point at your own game:
 export VOICELAB_ASSETS_DIR=/path/to/YourGame/Assets/Dialogue
 export VOICELAB_OUT_DIR=/path/to/YourGame/Assets/Resources/Voice
 ```
@@ -72,9 +79,9 @@ export VOICELAB_OUT_DIR=/path/to/YourGame/Assets/Resources/Voice
 ```bash
 python gen_voices.py --dry-run     # verify extraction + casting, no API calls, lists all line ids
 python gen_voices.py               # generate everything missing
-python gen_voices.py --only rival --force            # retake one character (one run = consistent delivery)
-python gen_voices.py --audition Scene01_Intro_00_hero  # same line in every accent variant, into ab/
-python gen_voices.py --ab Scene01_Intro_00_hero        # one take, clean vs lo-fi bitcrushed masters
+python gen_voices.py --only wick --force            # retake one character (one run = consistent delivery)
+python gen_voices.py --audition Dock_Morning_00_brama  # same line in every accent variant, into ab/
+python gen_voices.py --ab Dock_Storm_02_brama        # one take, clean vs lo-fi bitcrushed masters
 python gen_voices.py --lang ja --force                 # re-master the set from translations.json
 ```
 
@@ -104,9 +111,9 @@ Point `VOICELAB_OUT_DIR` inside a `Resources` folder and resolve clips by the sa
 naming convention when a line is shown:
 
 ```csharp
-string key = line.speakerId;                       // "char:hero"
+string key = line.speakerId;                       // "char:brama"
 int colon = key.LastIndexOf(':');
-if (colon >= 0) key = key.Substring(colon + 1);    // "hero"
+if (colon >= 0) key = key.Substring(colon + 1);    // "brama"
 key = key.Trim().ToLowerInvariant();               // slug to taste
 string id = sequenceName + "_" + index.ToString("00") + "_" + key;
 var clip = Resources.Load<AudioClip>("Voice/" + id);

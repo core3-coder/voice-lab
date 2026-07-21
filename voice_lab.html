@@ -123,7 +123,18 @@ async function api(path, body) {
 }
 
 async function boot() {
-  STATE = await api('/api/state');
+  try {
+    STATE = await api('/api/state');
+  } catch (e) {
+    document.getElementById('editor').innerHTML =
+      '<div class="card"><h2>COULD NOT LOAD</h2>' +
+      '<div style="color:var(--red)">' + e.message + '</div>' +
+      '<div style="color:var(--dim);margin-top:8px">Check the terminal: is voices.json present, ' +
+      'and does your dialogue folder (VOICELAB_ASSETS_DIR) contain .asset files? ' +
+      'The bundled demo lives in samples/ and is used automatically when nothing else is set.</div></div>';
+    toast(e.message, true);
+    return;
+  }
   document.getElementById('vpath').textContent = STATE.voices_path;
   renderRoster();
   loadRaw();

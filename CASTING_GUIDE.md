@@ -99,7 +99,7 @@ RULES:
    12-25 words, shaped as archetype + age/energy + vocal texture + one vivid
    behavioral tell. No brackets, no imperatives, no second person.
 3. speakerKey = lowercase slug of the game's speaker id after any namespace
-   ("char:hero" -> "hero"; spaces and punctuation become hyphens).
+   ("char:brama" -> "brama"; spaces and punctuation become hyphens).
 4. Define 2-5 accents as: "the English of a native X speaker: a consistent X
    accent with <two concrete phonetic traits>". Include "neutral": "". Assign
    per character; use neutral when unsure. Never mention accents inside
@@ -130,6 +130,39 @@ CHARACTER:
 
 Cut a take of each in the lab against the character's loudest line — big emotions
 expose a bad casting fastest. Load the winner's settings, save, regen.
+
+## Worked example: the sample cast
+
+The repo ships three original characters in `samples/` so you can see the full arc.
+Here is exactly what you would paste under "MY CAST" in the drafting prompt:
+
+```
+Brama, 60s, retired airship captain who now runs a dockside noodle stand. Booming
+and weathered, sentimental about the sky he no longer flies, turns every order
+into half a story. Sample line: "The fog is mine. Caught it off the cape in a
+jar, back when the sky still had teeth."
+
+Wick, 14, apprentice lamplighter. Fast-talking, perpetually late, nervous and
+brave in the same breath, worships Brama. Sample line: "I can get the last lamps
+lit before it hits. I am fast. I am... okay, I am mostly fast."
+
+Marlow, 30s, customs inspector. Dry, precise, unimpressed by everything including
+storms; kindness buried under paperwork. Sample line: "Manifest says forty crates
+of ginger. I count thirty-nine, and one crate of, quote, miscellaneous fog."
+```
+
+And the castings that came out (see `voices.example.json`), with the reasoning:
+
+- **brama -> Algenib** (gravelly): the register does the age and the weather; the
+  direction adds the warmth and the storytelling tic so orders never sound cold.
+- **wick -> Sadachbia** (lively): energy first; "words tumbling over each other"
+  buys the pace, "nervous and brave in the same breath" keeps him sympathetic.
+- **marlow -> Schedar** (even): the flattest voice in the roster, so the comedy
+  comes entirely from the writing -- deadpan is a casting choice, not a direction.
+
+One override ships with it: `Dock_Storm_02_brama` -- the moment the boom drops and
+he gives a real order ("Leave the lamps, boy."). That is what overrides are for:
+the line where a character breaks their own pattern.
 
 ## Workflow that works
 
